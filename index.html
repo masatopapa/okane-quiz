@@ -942,7 +942,15 @@ const IMG_BASE = /*__IMGBASE__*/"img/";   // イラストの置き場所（Artif
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
+  function teianHref() {   // 提案ボタンの行き先をレベルに合わせる（おとな＝漢字版のフォーム）
+    const b = $("btnTeian");
+    if (!b || !b.dataset.kids) return;
+    b.href = LV === 2 ? b.dataset.adult : b.dataset.kids;
+    b.title = LV === 2 ? "別のタブで開きます" : "べつのタブで ひらきます";
+  }
+
   function renderStart() {
+    teianHref();
     const P = pool();
     $("poolCount").textContent = P.length;
     $("buildDate").textContent = BUILD || "—";
@@ -1169,12 +1177,14 @@ const IMG_BASE = /*__IMGBASE__*/"img/";   // イラストの置き場所（Artif
   // 受け口は Googleフォーム（teian\teian.py setup で作成）。届いた提案は毎週金曜の週次確認が
   // スプレッドシート「お金のクイズ問題」のシート2に書き写し、しらべてから問題に加える。
   // フォームのURLは merge.py が teian\form.json から差し込む。まだ無いときは空＝ボタンを出さない。
+  // 「ぜんぶ（おとなの もんだいも）」を選んでいるときは漢字版のフォームを開く（2026-12-01 本人指示）。切り替えは renderStart() の teianHref()。
   (function () {
-    const TEIAN_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc8zvexVg52aKsIgL90kFUFQhDULEfpOEdOQR2APqyj8XHbuQ/viewform";
-    const b = $("btnTeian");
-    if (!/^https:\/\/docs\.google\.com\/forms\//.test(TEIAN_URL)) return;
-    b.href = TEIAN_URL;
-    b.title = "べつのタブで ひらきます";
+    const TEIAN_URL = "https://docs.google.com/forms/d/e/1FAIpQLSc8zvexVg52aKsIgL90kFUFQhDULEfpOEdOQR2APqyj8XHbuQ/viewform", TEIAN_URL_A = "https://docs.google.com/forms/d/e/1FAIpQLScfxVBlQ8-1rd6zflxvemShMHS7H7kVXFYpANE1LjSpdj5UWw/viewform";
+    const b = $("btnTeian"), isForm = (u) => /^https:\/\/docs\.google\.com\/forms\//.test(u);
+    if (!isForm(TEIAN_URL)) return;
+    b.dataset.kids = TEIAN_URL;
+    b.dataset.adult = isForm(TEIAN_URL_A) ? TEIAN_URL_A : TEIAN_URL;
+    teianHref();
     b.dataset.ok = "1";
     b.hidden = !$("quiz").hidden || !$("result").hidden;
   })();
