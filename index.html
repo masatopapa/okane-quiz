@@ -302,7 +302,7 @@
 
   /* ---------- クイズの問題を提案（2026-12-01。Googleフォームをべつのタブで開く。TEIAN_URL が空なら出さない） ---------- */
   .teian {
-    display: block; width: fit-content; margin: .8rem auto 0; padding: .45rem 1.2rem;
+    display: block; width: fit-content; margin: 1.1rem auto .4rem; padding: .45rem 1.2rem;
     border: 2px solid var(--coin); border-radius: 999px;
     background: var(--card); color: var(--coin-ink); text-decoration: none;
     font-family: var(--display); font-weight: 700; font-size: .88rem;
@@ -596,7 +596,6 @@
     <p class="start__last" id="lastScore" hidden></p>
     <button id="btnStart" class="btn btn--primary" type="button" data-t="start">10もんに ちょうせん！</button>
     <button class="homehow homehow--sp" type="button" data-t="homeHow" hidden></button>
-    <a id="btnTeian" class="teian" href="#" target="_blank" rel="noopener" data-t="teian" hidden></a>
     <div class="credit">
       <div class="credit__main">
         <p class="credit__note" data-t="noteStart">まだ出ていないもんだいからえらぶので、くりかえすと全部のもんだいに出会えます（このスマホ・パソコンに記録）。もんだいデータ <span id="buildDate"></span> 版</p>
@@ -671,6 +670,8 @@
   <footer class="foot">
     <p data-t="foot">もんだいは、マネリテDAOが学校やイベントの「お金の授業」で使ったクイズ（Canvaのスライド）から作りました。かいせつもそのスライドをもとに書いています。</p>
     <p>数字（税金・金利・年金など）は作った当時のもので、あとから変わることがあります。</p>
+    <!-- クイズの問題を提案: ページのいちばん下（この説明文のさらに下。2026-12-01 本人指示）。スタート画面のときだけ出す -->
+    <a id="btnTeian" class="teian" href="#" target="_blank" rel="noopener" data-t="teian" hidden></a>
   </footer>
 </div>
 
@@ -937,6 +938,7 @@ const IMG_BASE = /*__IMGBASE__*/"img/";   // イラストの置き場所（Artif
   function show(id) {
     ["start", "quiz", "result"].forEach(s => { $(s).hidden = (s !== id); });
     $("daoIntro").hidden = (id !== "result");
+    const tb = $("btnTeian"); if (tb.dataset.ok) tb.hidden = (id !== "start");   // 提案ボタンはスタート画面だけ
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   }
 
@@ -1173,7 +1175,8 @@ const IMG_BASE = /*__IMGBASE__*/"img/";   // イラストの置き場所（Artif
     if (!/^https:\/\/docs\.google\.com\/forms\//.test(TEIAN_URL)) return;
     b.href = TEIAN_URL;
     b.title = "べつのタブで ひらきます";
-    b.hidden = false;
+    b.dataset.ok = "1";
+    b.hidden = !$("quiz").hidden || !$("result").hidden;
   })();
 
   document.addEventListener("keydown", (e) => {
